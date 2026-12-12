@@ -1,5 +1,19 @@
 
 
+.prepare_x <- function(x, offset)
+{
+    if (!is.numeric(offset) || length(offset) != 1L || !is.finite(offset))
+        stop("'offset' must be a single finite numeric value")
+    x <- as.double(x) + as.double(offset)
+    if (length(x) == 0L)
+        stop("'x' must have positive length")
+    if (any(!is.finite(x)))
+        stop("'x' must contain only finite, non-missing values")
+    if (any(x <= 0))
+        stop("all values of 'x + offset' must be positive")
+    sort(x)
+}
+
 grenanderDensity <-
     function(x, cdf = FALSE,
              concave = TRUE, offset = 0,
@@ -7,8 +21,8 @@ grenanderDensity <-
 {
     method <- match.arg(method)
     fcall <- if (method == "naive") grenander_density_naive else grenander_density_pava
-    x[] <- x + offset
-    ans <- .Call(fcall, sort(x), as.integer(concave))
+    x <- .prepare_x(x, offset)
+    ans <- .Call(fcall, x, as.integer(concave))
     names(ans) <- c("x", "y")
     ans$x <- ans$x - offset
     if (cdf)
@@ -25,7 +39,7 @@ grenanderDensity <-
 grenanderDensityIsoreg <-
     function(x, cdf = FALSE, concave = TRUE, offset = 0)
 {
-    x <- sort(x + offset)
+    x <- .prepare_x(x, offset)
     n <- length(x)
     dx <- diff(c(0, x))
     iso <- if (concave) isoreg(dx) else isoreg(-dx)
