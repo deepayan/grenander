@@ -5,5 +5,6 @@ Title: Grenander Estimator for Monotone Density
 Maintainer: Deepayan Sarkar <deepayan.sarkar@gmail.com>
 Author: Deepayan Sarkar
 Description: Implementation of Grenander estimator
-Depends: R (>= 2.6.0)
+Depends: R (>= 3.5.0)
+Imports: stats
 License: GPL-2 | GPL-3

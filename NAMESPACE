@@ -1,0 +1,5 @@
+useDynLib(grenander, .registration = TRUE)
+
+importFrom(stats, approxfun, stepfun)
+
+export(grenanderDensityNaive)

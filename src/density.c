@@ -1,21 +1,25 @@
 
+#define R_NO_REMAP
+
 #include <R.h>
 #include <Rinternals.h>
+#include <R_ext/Rdynload.h>
 
 SEXP
 grenander_density_naive(SEXP sx,
 			SEXP concave)
 {
     SEXP ans;
-    double 
-        *tx, slope, maxSlope,
-        *x = NUMERIC_POINTER(sx);
+    double
+        *tx, slope, maxSlope, *ax, *ay;
+    const double
+        *x = REAL_RO(sx);
 
-    int 
+    int
         j, whichMaxSlope,
         count, *ty,
-        conc = INTEGER_VALUE(concave),
-        len = GET_LENGTH(sx);
+        conc = Rf_asInteger(concave),
+        len = Rf_length(sx);
 
     /*
       points are (0, 0), (x_1, 1/n), ..., (x_n, n/n)
@@ -28,8 +32,8 @@ grenander_density_naive(SEXP sx,
 
     */
 
-    tx = Calloc(len + 1, double);
-    ty = Calloc(len + 1, int);
+    tx = R_Calloc(len + 1, double);
+    ty = R_Calloc(len + 1, int);
 
 
     count = 0;
@@ -74,20 +78,35 @@ grenander_density_naive(SEXP sx,
         }
 
 
-    ans = PROTECT(NEW_LIST(2));
-    SET_VECTOR_ELT(ans, 0, NEW_NUMERIC(count + 1));
-    SET_VECTOR_ELT(ans, 1, NEW_NUMERIC(count + 1));
+    ans = PROTECT(Rf_allocVector(VECSXP, 2));
+    SET_VECTOR_ELT(ans, 0, Rf_allocVector(REALSXP, count + 1));
+    SET_VECTOR_ELT(ans, 1, Rf_allocVector(REALSXP, count + 1));
 
+    ax = REAL(VECTOR_ELT(ans, 0));
+    ay = REAL(VECTOR_ELT(ans, 1));
     for (j = 0; j <= count; j++) {
-        NUMERIC_POINTER(VECTOR_ELT(ans, 0))[j] = tx[j];
-        NUMERIC_POINTER(VECTOR_ELT(ans, 1))[j] = (1.0 + ty[j]) / len;
+        ax[j] = tx[j];
+        ay[j] = (1.0 + ty[j]) / len;
     }
 
-    Free(tx);
-    Free(ty);
+    R_Free(tx);
+    R_Free(ty);
 
     UNPROTECT(1);
     return ans;
+}
+
+static const R_CallMethodDef CallEntries[] = {
+    {"grenander_density_naive", (DL_FUNC) &grenander_density_naive, 2},
+    {NULL, NULL, 0}
+};
+
+void
+R_init_grenander(DllInfo *dll)
+{
+    R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
+    R_useDynamicSymbols(dll, FALSE);
+    R_forceSymbols(dll, TRUE);
 }
 
 
