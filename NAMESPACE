@@ -2,5 +2,5 @@ useDynLib(grenander, .registration = TRUE)
 
 importFrom(stats, approxfun, stepfun, isoreg)
 
-export(grenanderDensity)
+export(grenanderDensity, grenanderDensityIsoreg)
 
