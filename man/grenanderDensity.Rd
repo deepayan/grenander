@@ -123,7 +123,7 @@ legend("topright",
 ## 2. Half-normal distribution: |X| where X ~ N(0, sigma^2)
 
 sigma_true <- 2
-x_hn <- abs(rnorm(500, mean = 0, sd = sigma_true))
+x_hn <- abs(rnorm(100, mean = 0, sd = sigma_true))
 g_hn <- grenanderDensity(x_hn)
 
 ## Parametric MLE for half-normal scale is sqrt(mean(x^2))
@@ -140,6 +140,21 @@ lines(grid_hn, mle_hn, col = "blue", lwd = 2)
 legend("topright",
        legend = c("Grenander (PAVA)", "Half-normal MLE"),
        col = c("black", "blue"), lwd = c(1, 2), bty = "n")
+
+## Compare empirical CDF, Grenander CDF (LCM), and parametric MLE CDF
+G_hn <- grenanderDensity(x_hn, cdf = TRUE)
+mle_cdf_hn <- 2 * pnorm(grid_hn, mean = 0, sd = sigma_mle) - 1
+
+plot(ecdf(x_hn), do.points = FALSE, verticals = TRUE,
+     xlim = c(0, max(x_hn)), ylim = c(0, 1),
+     xlab = "x", ylab = "CDF",
+     main = "Half-Normal(sigma = 2): Empirical, Grenander, and MLE CDF")
+lines(grid_hn, G_hn(grid_hn), col = "red")
+lines(grid_hn, mle_cdf_hn, col = "blue")
+legend("bottomright",
+       legend = c("Empirical CDF", "Grenander CDF (LCM)", "Half-normal MLE CDF"),
+       col = c("black", "red", "blue"), lwd = c(1, 1, 1),
+       lty = c(1, 1, 1), bty = "n")
 }
 
 \keyword{nonparametric}
