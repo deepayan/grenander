@@ -1,0 +1,9 @@
+Package: grenander
+Version: 0.1-1
+Date: 2026/12/12
+Title: Grenander Estimator for Monotone Density
+Maintainer: Deepayan Sarkar <deepayan.sarkar@gmail.com>
+Author: Deepayan Sarkar
+Description: Implementation of Grenander estimator
+Depends: R (>= 2.6.0)
+License: GPL-2 | GPL-3
